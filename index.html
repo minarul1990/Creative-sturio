@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>Creative Studio Dashboard</title>
+<style>
+/* --- General Styles --- */
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins', sans-serif;}
+body{background:#f0f4f8;color:#333;}
+header{
+  background:linear-gradient(90deg,#667eea,#764ba2);
+  color:white;padding:15px 20px;
+  display:flex;justify-content:space-between;align-items:center;
+  box-shadow:0 4px 12px rgba(0,0,0,0.15);
+  position:fixed;top:0;left:0;width:100%;z-index:1000;
+}
+header .title{font-size:22px;font-weight:bold;display:flex;align-items:center;gap:10px;}
+header .title img{width:50px;height:50px;border-radius:8px;}
+.lang-switch{display:flex;gap:5px;}
+.lang-switch button{
+  font-size:12px;padding:5px 10px;
+  cursor:pointer;background:rgba(255,255,255,0.2);
+  color:white;border:none;border-radius:5px;
+  transition:0.3s;
+}
+.lang-switch button:hover{background:white;color:#667eea;}
+
+/* --- Sidebar --- */
+.sidebar{
+  position:fixed;top:60px;left:0;width:250px;height:100%;background:#1a202c;
+  color:white;overflow-y:auto;padding-top:20px;transition:all 0.3s ease;
+  box-shadow:2px 0 8px rgba(0,0,0,0.2);
+}
+.sidebar button{
+  width:100%;background:none;border:none;color:white;padding:12px 20px;text-align:left;font-size:15px;
+  cursor:pointer;display:flex;align-items:center;gap:10px;border-left:4px solid transparent;
+  margin-bottom:5px;border-radius:8px;transition:0.3s;
+}
+.sidebar button:hover{background:#2b2f3a;border-left:4px solid #ffb86c;}
+.sidebar button.active{background:#2b2f3a;border-left:4px solid #ffb86c;}
+.sidebar h4{margin:15px 20px;font-size:14px;color:#ffb86c;}
+
+/* --- Main Section --- */
+.main{margin-left:260px;padding:90px 30px 30px 30px;transition:all 0.3s ease;}
+.section{display:none;background:white;padding:20px;margin-bottom:20px;border-radius:15px;box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+.section.active-section{display:block;}
+h3{margin-bottom:15px;color:#333;}
+
+/* --- Dashboard Cards --- */
+.dashboard-cards{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px;}
+.card{
+  flex:1;background:linear-gradient(135deg,#ff7eb9,#ff758c);
+  color:white;padding:20px;border-radius:15px;text-align:center;font-weight:bold;font-size:16px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.15);transition:0.3s;
+}
+.card:hover{transform:translateY(-5px);}
+
+/* --- Job Cards --- */
+.job-card{
+  background:#f9f9fb;padding:15px;margin-bottom:12px;border-radius:12px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.08);display:flex;justify-content:space-between;align-items:center;
+  transition:0.3s;
+}
+.job-card:hover{transform:translateY(-2px);}
+.job-info{flex:1;}
+.job-actions button{margin-left:5px;padding:5px 10px;font-size:13px;border:none;border-radius:5px;cursor:pointer;transition:0.3s;}
+.job-actions .edit{background:#38b2ac;color:white;}
+.job-actions .edit:hover{opacity:0.9;}
+.job-actions .delete{background:#e53e3e;color:white;}
+.job-actions .delete:hover{opacity:0.9;}
+.job-photo{width:50px;height:50px;border-radius:8px;margin-right:10px;object-fit:cover;}
+
+/* --- Inputs --- */
+input, select, textarea, button{width:100%;padding:10px;margin:5px 0;box-sizing:border-box;border-radius:8px;border:1px solid #ccc;font-size:14px;}
+button{background:#667eea;color:white;cursor:pointer;transition:0.3s;}
+button:hover{opacity:0.9;}
+img.preview{width:100px;margin-top:10px;display:block;border-radius:8px;}
+
+/* --- Search --- */
+.search-box{display:flex;gap:10px;margin-bottom:15px;}
+.search-box input{flex:1;padding:10px;border-radius:10px;border:1px solid #ccc;}
+
+/* --- Footer Contact --- */
+.footer-contact{
+  position:fixed;bottom:20px;left:260px;display:flex;gap:10px;
+}
+.footer-contact a{
+  background:#38b2ac;color:white;padding:10px 18px;border-radius:8px;text-decoration:none;font-size:14px;transition:0.3s;
+}
+.footer-contact a:hover{opacity:0.9;}
+
+/* --- Responsive --- */
+@media(max-width:768px){
+  .sidebar{width:100%;position:relative;height:auto;}
+  .main{margin-left:0;padding:120px 20px 20px 20px;}
+  .footer-contact{left:10px;bottom:10px;flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">
+    <img src="dukan logo" alt="Logo">
+    Creative Studio
+  </div>
+  <div class="lang-switch">
+    <button id="bnBtn">বাংলা</button>
+    <button id="enBtn">EN</button>
+  </div>
+</header>
+
+<div class="sidebar">
+  <button data-section="dashboard" class="active">🏠 ড্যাশবোর্ড</button>
+  <h4>Jobs Management</h4>
+  <button data-section="addJob">➕ নতুন কাজ</button>
+  <button data-section="allJobs">📋 সব কাজ <span id="allCount" style="float:right;"></span></button>
+  <button data-section="pendingJobs">⏳ Pending <span id="pendingCountSidebar" style="float:right;"></span></button>
+  <button data-section="completedJobs">✅ Completed <span id="completedCountSidebar" style="float:right;"></span></button>
+  <button data-section="cancelledJobs">❌ Cancelled <span id="cancelledCountSidebar" style="float:right;"></span></button>
+  <h4>Settings & Contact</h4>
+  <button id="whatsappBtn">💬 WhatsApp</button>
+  <button id="emailBtn">📧 Email</button>
+  <button id="locationBtn">📍 Location</button>
+</div>
+
+<div class="main">
+  <!-- Dashboard -->
+  <div id="dashboard" class="section active-section">
+    <h3>ড্যাশবোর্ড</h3>
+    <div class="dashboard-cards">
+      <div class="card">Pending: <span id="pendingCount">0</span></div>
+      <div class="card">Completed: <span id="completedCount">0</span></div>
+      <div class="card">Cancelled: <span id="cancelledCount">0</span></div>
+    </div>
+  </div>
+  <!-- Add Job -->
+  <div id="addJob" class="section">
+    <h3>নতুন কাজ যোগ করুন</h3>
+    <input id="name" placeholder="কাস্টমারের নাম">
+    <input id="mobile" placeholder="মোবাইল নাম্বার">
+    <input id="work" placeholder="কাজের ধরন">
+    <input id="days" type="number" placeholder="কত দিন লাগবে">
+    <input id="total" type="number" placeholder="মোট টাকা">
+    <input id="advance" type="number" placeholder="এডভান্স টাকা">
+    <input id="due" placeholder="বাকি টাকা" readonly>
+    <select id="status">
+      <option value="Pending">Pending</option>
+      <option value="Completed">Completed</option>
+      <option value="Cancelled">Cancelled</option>
+    </select>
+    <textarea id="delayReason" placeholder="দেরির কারণ"></textarea>
+    <textarea id="cancelReason" placeholder="বাতিলের কারণ"></textarea>
+    <input id="photo" type="file">
+    <img id="photoPreview" class="preview">
+    <button id="saveBtn">সংরক্ষণ</button>
+  </div>
+
+  <!-- All Jobs -->
+  <div id="allJobs" class="section">
+    <h3>সব কাজ</h3>
+    <div class="search-box">
+      <input type="text" id="searchAll" placeholder="Search by Name/Mobile">
+    </div>
+    <div id="allJobsList"></div>
+  </div>
+
+  <!-- Pending Jobs -->
+  <div id="pendingJobs" class="section">
+    <h3>Pending Jobs</h3>
+    <div class="search-box">
+      <input type="text" id="searchPending" placeholder="Search by Name/Mobile">
+    </div>
+    <div id="pendingJobsList"></div>
+  </div>
+
+  <!-- Completed Jobs -->
+  <div id="completedJobs" class="section">
+    <h3>Completed Jobs</h3>
+    <div id="completedJobsList"></div>
+  </div>
+
+  <!-- Cancelled Jobs -->
+  <div id="cancelledJobs" class="section">
+    <h3>Cancelled Jobs</h3>
+    <div id="cancelledJobsList"></div>
+  </div>
+</div>
+
+<div class="footer-contact">
+  <a href="https://wa.me/880XXXXXXXXXX" target="_blank">WhatsApp</a>
+  <a href="mailto:example@example.com">Email</a>
+  <a href="#">Location</a>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  let lang='bn';
+  let jobs = JSON.parse(localStorage.getItem('jobs')||'[]');
+  let editIndex=null;
+
+  // Sidebar section switching
+  document.querySelectorAll('.sidebar button[data-section]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const id=btn.dataset.section;
+      document.querySelectorAll('.section').forEach(sec=>sec.classList.remove('active-section'));
+      document.getElementById(id).classList.add('active-section');
+    });
+  });
+
+  // Settings buttons
+  document.getElementById('whatsappBtn').addEventListener('click',()=>alert('WhatsApp: +880XXXXXXXXXX'));
+  document.getElementById('emailBtn').addEventListener('click',()=>alert('Email: example@example.com'));
+  document.getElementById('locationBtn').addEventListener('click',()=>alert('Location: Mymensingh, Bangladesh'));
+
+  // Language buttons
+  document.getElementById('bnBtn').addEventListener('click',()=>{lang='bn';alert('ভাষা পরিবর্তন হয়েছে: বাংলা');});
+  document.getElementById('enBtn').addEventListener('click',()=>{lang='en';alert('Language changed: English');});
+
+  // Job variables
+  const name=document.getElementById('name');
+  const mobile=document.getElementById('mobile');
+  const work=document.getElementById('work');
+  const days=document.getElementById('days');
+  const total=document.getElementById('total');
+  const advance=document.getElementById('advance');
+  const due=document.getElementById('due');
+  const status=document.getElementById('status');
+  const delayReason=document.getElementById('delayReason');
+  const cancelReason=document.getElementById('cancelReason');
+  const photoPreview=document.getElementById('photoPreview');
+
+  function renderJobs(){
+    let pending=0,completed=0,cancelled=0;
+    const allJobsDiv=document.getElementById('allJobsList');
+    const pendingJobsDiv=document.getElementById('pendingJobsList');
+    const completedJobsDiv=document.getElementById('completedJobsList');
+    const cancelledJobsDiv=document.getElementById('cancelledJobsList');
+
+    allJobsDiv.innerHTML=''; pendingJobsDiv.innerHTML=''; completedJobsDiv.innerHTML=''; cancelledJobsDiv.innerHTML='';
+
+    jobs.forEach((j,i)=>{
+      let card = `<div class="job-card">
+        ${j.photo?`<img src="${j.photo}" class="job-photo">`:''}
+        <div class="job-info"><b>${j.name}</b> - ${j.mobile} - ${j.work} - বাকি: ${j.due} - স্ট্যাটাস: ${j.status}</div>
+        <div class="job-actions">
+          <button class="edit" onclick="editJob(${i})">Edit</button>
+          <button class="delete" onclick="deleteJob(${i})">Delete</button>
+        </div>
+      </div>`;
+      allJobsDiv.innerHTML+=card;
+      if(j.status=='Pending'){pending++; pendingJobsDiv.innerHTML+=card;}
+      else if(j.status=='Completed'){completed++; completedJobsDiv.innerHTML+=card;}
+      else if(j.status=='Cancelled'){cancelled++; cancelledJobsDiv.innerHTML+=card;}
+    });
+
+    document.getElementById('pendingCount').innerText=pending;
+    document.getElementById('completedCount').innerText=completed;
+    document.getElementById('cancelledCount').innerText=cancelled;
+    document.getElementById('allCount').innerText=jobs.length;
+    document.getElementById('pendingCountSidebar').innerText=pending;
+    document.getElementById('completedCountSidebar').innerText=completed;
+    document.getElementById('cancelledCountSidebar').innerText=cancelled;
+  }
+
+  // Calculate due
+  total.addEventListener('input',()=>{due.value=(Number(total.value)||0)-(Number(advance.value)||0)});
+  advance.addEventListener('input',()=>{due.value=(Number(total.value)||0)-(Number(advance.value)||0)});
+
+  // Photo preview
+  document.getElementById('photo')?.addEventListener('change',function(){
+    const file=this.files[0];
+    if(file){
+      const reader=new FileReader();
+      reader.onload=e=>photoPreview.src=e.target.result;
+      reader.readAsDataURL(file);
+    }
+  });
+
+  window.editJob=function(i){
+    let j=jobs[i];
+    name.value=j.name; mobile.value=j.mobile; work.value=j.work;
+    days.value=j.days; total.value=j.total; advance.value=j.advance; due.value=j.due;
+    status.value=j.status; delayReason.value=j.delayReason; cancelReason.value=j.cancelReason;
+    photoPreview.src=j.photo||'';
+    editIndex=i;
+    document.querySelectorAll('.section').forEach(sec=>sec.classList.remove('active-section'));
+    document.getElementById('addJob').classList.add('active-section');
+  }
+  window.deleteJob=function(i){
+    if(confirm('Are you sure you want to delete this job?')){
+      jobs.splice(i,1);
+      localStorage.setItem('jobs',JSON.stringify(jobs));
+      renderJobs();
+    }
+  }
+
+  // Save Job
+  document.getElementById('saveBtn').addEventListener('click',()=>{
+    let job={
+      name:name.value, mobile:mobile.value, work:work.value,
+      days:days.value, total:Number(total.value), advance:Number(advance.value),
+      due:Number(due.value), status:status.value,
+      delayReason:delayReason.value, cancelReason:cancelReason.value,
+      photo:photoPreview.src||''
+    };
+    if(editIndex!==null){jobs[editIndex]=job; editIndex=null;}
+    else{jobs.push(job);}
+    localStorage.setItem('jobs',JSON.stringify(jobs));
+    renderJobs();
+    alert(lang=='bn'?'কাজ সংরক্ষণ হয়েছে':'Job saved');
+    document.querySelectorAll('.section').forEach(sec=>sec.classList.remove('active-section'));
+    document.getElementById('dashboard').classList.add('active-section');
+    name.value=mobile.value=work.value=days.value=total.value=advance.value=due.value=delayReason.value=cancelReason.value='';
+    photoPreview.src=''; status.value='Pending';
+  });
+
+  // Search
+  document.getElementById('searchAll').addEventListener('input',function(){
+    let term=this.value.toLowerCase();
+    document.querySelectorAll('#allJobsList .job-card').forEach(card=>{
+      card.style.display=card.innerText.toLowerCase().includes(term)?'flex':'none';
+    });
+  });
+  document.getElementById('searchPending').addEventListener('input',function(){
+    let term=this.value.toLowerCase();
+    document.querySelectorAll('#pendingJobsList .job-card').forEach(card=>{
+      card.style.display=card.innerText.toLowerCase().includes(term)?'flex':'none';
+    });
+  });
+
+  // Initial render
+  renderJobs();
+});
+</script>
+
+</body>
+</html>
